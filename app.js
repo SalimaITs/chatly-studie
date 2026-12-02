@@ -51,6 +51,17 @@ function toast(t) { const d = document.createElement("div"); d.className = "toas
 function closeOverlay() { overlay.className = ""; overlay.innerHTML = ""; }
 function showOverlay(html) { overlay.innerHTML = '<div class="dim"></div>' + html; overlay.className = "on"; overlay.querySelector(".dim").onclick = closeOverlay; }
 
+/* ---------- Kamera (Ansicht, nimmt nichts auf) ---------- */
+function openCamera() {
+  const d = document.createElement("div"); d.className = "camview";
+  d.innerHTML = `<div class="camtop"><button class="camclose" id="camx">Abbrechen</button><span class="camflash-btn">⚡</span></div>
+    <div class="camhint">Tippe auf den Auslöser</div>
+    <div class="cambottom"><span class="camthumb"></span><button class="shutter" id="shut"></button><span class="camflip">⟳</span></div>`;
+  document.querySelector(".screen").appendChild(d);
+  d.querySelector("#camx").onclick = () => d.remove();
+  d.querySelector("#shut").onclick = () => { const f = document.createElement("div"); f.className = "camflash"; d.appendChild(f); setTimeout(() => f.remove(), 180); };
+}
+
 /* ---------- Rolle (Persona) ---------- */
 function showPersona() {
   personaViews++;
@@ -64,8 +75,8 @@ function renderList() {
   const read = ORDER.filter(m => D[m.id].chat).length;
   app.innerHTML = `<div class="screen">
     <div class="bar"><h1>Chatly</h1><button class="icon" id="cam" aria-label="Kamera">${svg.camera}</button><button class="icon" id="pers" aria-label="Deine Rolle">${svg.person}</button></div>
-    <div class="searchwrap"><div class="searchbox">${svg.search}<span>Suchen</span></div></div>
-    <div class="list">${ORDER.map(m => {
+    <div class="searchwrap"><div class="searchbox">${svg.search}<input id="search" placeholder="Suchen" autocomplete="off" autocorrect="off" autocapitalize="off"></div></div>
+    <div class="list" id="list">${ORDER.map(m => {
       const un = !D[m.id].chat;
       return `<button class="item" data-id="${m.id}">${avatar(m)}
         <div class="meta"><div class="row"><span class="name">${esc(m.absender)}${check(m)}</span><span class="time${un ? " unread" : ""}">${m.zeit}</span></div>
@@ -74,8 +85,16 @@ function renderList() {
     <div class="foot"><span>${read} von 12 Chats geöffnet</span><button class="btn" id="fertig" ${read < 12 ? "disabled" : ""}>Fertig</button></div></div>`;
   app.querySelectorAll(".item").forEach(b => b.onclick = () => openChat(b.dataset.id));
   document.getElementById("pers").onclick = showPersona;
-  document.getElementById("cam").onclick = () => {};
+  document.getElementById("cam").onclick = openCamera;
   document.getElementById("fertig").onclick = finish;
+  const sf = document.getElementById("search");
+  sf.oninput = () => {
+    const q = sf.value.trim().toLowerCase();
+    app.querySelectorAll("#list .item").forEach(it => {
+      const m = MSG[it.dataset.id]; const hay = (m.absender + " " + m.text).toLowerCase();
+      it.style.display = hay.includes(q) ? "" : "none";
+    });
+  };
 }
 
 /* ---------- Chat ---------- */
@@ -158,9 +177,12 @@ function openIAB(id) {
       <div class="frame"><div class="framelab">Webseite ${esc(regOf(h))} – Inhalt stammt von dieser Adresse</div><div class="web" id="web">${P.html}</div></div>`;
   }
   app.innerHTML = `<div class="screen">${top}
-    <div class="iabfoot"><span>${svg.prev}</span><span>${svg.next}</span><span>${svg.share}</span><span class="tabs">1</span></div>
+    <div class="iabfoot"><button class="fbtn" id="fback">${svg.prev}</button><button class="fbtn dis" id="fnext">${svg.next}</button><button class="fbtn" id="fshare">${svg.share}</button><button class="fbtn" id="ftabs"><span class="tabs">1</span></button></div>
     ${keyboardHTML()}</div>`;
   document.getElementById("x").onclick = () => openChat(id, true);
+  document.getElementById("fback").onclick = () => openChat(id, true); // zurück zum Chat
+  document.getElementById("fshare").onclick = () => showOverlay(`<div class="sheet"><div class="sheetgrip"></div><h3>Teilen</h3><div class="shrow"><span>✉️</span><span>💬</span><span>📋</span><span>⋯</span></div><button class="ghost" style="width:100%;padding:12px;border-radius:12px;margin-top:8px" onclick="document.getElementById('overlay').className=''">Schließen</button></div>`);
+  document.getElementById("ftabs").onclick = () => {};
   if (V === "A") document.getElementById("menu").onclick = () => {
     showOverlay(`<div class="sheet menu"><div class="sheetgrip"></div>
       <button class="mi" id="ob">↗  Im externen Browser öffnen</button>

@@ -204,3 +204,34 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .dhl-hero p{color:#7a3b00;font-size:14px;margin:0}
 .dhl-card{background:#fff;margin:-14px 14px 0;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.1);position:relative}
 .dhl-card h2{font-size:19px}
+
+/* Rollen-Banner + Version-Badge + aktive Fußleiste */
+.rolebar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;background:#eaf3fb;border-bottom:1px solid #d6e6f4;color:#1457a0;font-size:14.5px}
+.rolebar .ri{width:30px;height:30px;border-radius:50%;background:#1E88E5;display:flex;align-items:center;justify-content:center;flex:none}
+.rolebar .ri svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.rolebar>span:nth-child(2){flex:1}
+.rolebar b{font-weight:700}
+.rolebar .rchev{font-size:20px;color:#7aa8d4}
+.vbadge{background:#111;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:3px 9px}
+.fbtn{display:flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:8px}
+.fbtn:active{background:#e3e4e7}
+.fbtn.dis{opacity:.35}
+.shrow{display:flex;gap:18px;font-size:26px;padding:8px 2px 4px}
+
+/* Suche als echtes Eingabefeld */
+.searchbox input{flex:1;border:0;background:transparent;font-size:15px;color:#111;outline:none}
+.searchbox input::placeholder{color:#8a8d93}
+
+/* Kamera-Ansicht */
+.camview{position:absolute;inset:0;background:#0b0b0d;z-index:45;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.camtop{display:flex;justify-content:space-between;align-items:center;padding:16px 18px calc(16px + env(safe-area-inset-top))}
+.camclose{color:#fff;font-size:16px}
+.camflash-btn{font-size:20px;opacity:.8}
+.camhint{text-align:center;color:#cfd2d6;font-size:14px;margin-bottom:auto;margin-top:auto}
+.cambottom{display:flex;align-items:center;justify-content:space-between;padding:0 32px 34px}
+.camthumb{width:38px;height:38px;border-radius:8px;background:#333}
+.camflip{font-size:26px}
+.shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+.shutter:active{transform:scale(.92)}
+.camflash{position:absolute;inset:0;background:#fff;animation:flash .18s ease}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
