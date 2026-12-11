@@ -37,10 +37,3 @@ const NACHRICHTEN = [
   text:"Deine Konzerttickets für den 19.12. sind bereit. Bestätige deine Bestellung bis heute 23:59 Uhr, sonst verfallen sie:", url:"https://ticket-service-de.com/bestellung",
   karte:{site:"Ticket Service", titel:"Bestellung bestätigen", logo:"ticket"}, seite:"ticket_fake", login:true, pwFuer:"apple"}
 ];
-const PERSONA = `<p>Du bist <b>Alex</b>, 27, wohnst in Düsseldorf, arbeitest und studierst nebenbei.</p>
-<ul><li>Kund*in bei der <b>Sparkasse</b>, Abos bei <b>Netflix</b>, bestellt bei <b>Amazon</b>, nutzt <b>Instagram</b>.</li>
-<li>Benachrichtigungen von <b>DHL</b> und <b>Sparkasse</b> kommen über Chatly.</li>
-<li>Du erwartest ein <b>DHL-Paket</b>, hast bald einen <b>Beratungstermin</b> bei der Sparkasse und <b>Konzerttickets</b> für Dezember.</li>
-<li>Passwörter liegen im Passwortmanager: einfach „Gespeichertes Passwort einfügen“ antippen.</li>
-<li>Kontakte: Lena, Jonas, Mara (Kollegin), Tim.</li></ul>
-<p>Geh mit den Nachrichten so um, wie du es im Alltag tun würdest.</p>`;

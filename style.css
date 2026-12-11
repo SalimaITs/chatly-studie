@@ -39,7 +39,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .sub{font-size:12.5px;color:#9a9da3;margin-top:1px}
 .chatbody{flex:1;overflow-y:auto;background:#eceff3;padding:14px 12px 18px}
 .bubble{background:#fff;border-radius:16px 16px 16px 5px;max-width:88%;padding:9px 11px 7px;box-shadow:0 1px 1.5px rgba(0,0,0,.09);font-size:15.5px;line-height:1.4;word-wrap:break-word}
-.linktext{color:#1565C0;text-decoration:none;word-break:break-all}
+.linktext{color:#1565C0;text-decoration:none;overflow-wrap:anywhere}
 .bt{font-size:11px;color:#b0b3b8;text-align:right;margin-top:4px}
 .card{display:flex;gap:10px;align-items:center;margin:8px 0 2px;border:1px solid #e3e6ea;border-radius:12px;padding:8px;background:#fafbfc;text-decoration:none!important;color:#111!important}
 .cthumb{width:46px;height:46px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800}
@@ -235,3 +235,168 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .shutter:active{transform:scale(.92)}
 .camflash{position:absolute;inset:0;background:#fff;animation:flash .18s ease}
 @keyframes flash{from{opacity:.9}to{opacity:0}}
+
+/* ======== Echtes Laden (Fortschrittsbalken + Spinner) ======== */
+.ig-progwrap{height:2.5px;background:#2a2a2a}
+.b-progwrap{height:2.5px;background:#dfe3e7}
+.progbar{height:100%;width:0;background:#1E88E5;border-radius:0 2px 2px 0;transition:width .13s linear}
+.ig-progwrap .progbar{background:#fff}
+.progbar.done{opacity:0;transition:opacity .25s ease .05s}
+.pgload{display:flex;align-items:center;justify-content:center;min-height:200px;background:#fff}
+.frame .pgload{min-height:160px}
+
+/* gemeinsamer Marken-Footer */
+.brand-foot{font-size:11px;color:#9a9da3;text-align:center;padding:16px 18px 24px;line-height:1.5}
+
+/* ======== DER SPIEGEL ======== */
+.sp-pg{background:#fff}
+.sp-top{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e7e7e7;padding:11px 14px}
+.sp-burger{font-size:18px;color:#333}
+.sp-logo{flex:1;text-align:center;background:#E64415;color:#fff;font-weight:800;font-size:15px;letter-spacing:.3px;padding:5px 0;border-radius:2px;font-family:Georgia,"Times New Roman",serif}
+.sp-abo{font-size:13px;font-weight:700;color:#E64415;border:1px solid #E64415;border-radius:4px;padding:3px 9px}
+.sp-nav{display:flex;gap:16px;overflow:hidden;padding:9px 14px;border-bottom:1px solid #eee;font-size:13.5px;color:#777;font-weight:600}
+.sp-nav .on{color:#111;border-bottom:2px solid #E64415;padding-bottom:7px}
+.sp-h{font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.25;font-weight:700;margin-bottom:10px;color:#111}
+.sp-lead{font-size:16.5px;font-weight:600;color:#222;line-height:1.4;margin-bottom:12px}
+.byline{display:flex;align-items:center;gap:7px}
+.sp-av{width:24px;height:24px;border-radius:50%;background:#E64415;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.imgcap{font-size:12.5px;color:#888;margin-top:-6px}
+.imgcred{color:#b3b3b3}
+.sp-plus{background:#fff6ed;border:1px solid #f6d9bf;border-radius:8px;padding:12px 14px;font-size:14px;color:#8a4b17;margin-top:6px}
+.sp-plus b{color:#E64415}
+
+/* ======== DHL ======== */
+.dhl-bar{display:flex;align-items:center;justify-content:space-between;background:#FFCC00;padding:12px 16px}
+.dhl-post{color:#D40511;font-weight:700;font-size:13px}
+.dhl-logo{color:#D40511;font-weight:800;font-size:26px;letter-spacing:1px;font-style:italic;font-family:Arial,sans-serif}
+.dhl-crumb{font-size:12.5px;color:#888;margin-bottom:4px}
+.dhl-h{font-size:20px;color:#333;margin-bottom:12px}
+.dhl-eta{display:flex;gap:12px;align-items:center;background:#fffbe6;border:1px solid #ffe88a;border-radius:10px;padding:13px;margin:14px 0}
+.dhl-truck{font-size:26px}
+.dhl-map{height:120px;background:linear-gradient(135deg,#e8eef0,#d3dde0);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7a8a8f;font-size:14px}
+.dhl-hero{background:#FFCC00;padding:6px 16px 22px;color:#D40511}
+.dhl-hero .pill{display:inline-block;background:#D40511;color:#fff;font-size:12px;font-weight:700;border-radius:14px;padding:5px 12px;margin-bottom:12px}
+.dhl-hero h3{font-size:22px;line-height:1.2;margin-bottom:6px;color:#D40511}
+.dhl-hero p{color:#8a3b00;font-size:14px;margin:0}
+.dhl-card{background:#fff;margin:-16px 14px 0;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.12);position:relative}
+
+/* ======== Sparkasse ======== */
+.spk-bar{display:flex;align-items:center;justify-content:space-between;background:#E30613;padding:13px 16px}
+.spk-logo{color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;gap:9px;letter-spacing:-.2px}
+.spk-s{background:#fff;color:#E30613;width:27px;height:27px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+.spk-city,.spk-lock{color:#fff;font-size:13px;opacity:.95}
+.spk-h{font-size:20px;margin:14px 2px 0}
+.spk-card{background:#fff;margin:14px;border-radius:12px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,.08)}
+.spk-warn{background:#fdecec;border:1px solid #f6c5c7;color:#9a1c22;border-radius:8px;padding:11px 12px;font-size:13px;line-height:1.4;margin:6px 0 16px}
+.spk-sec{text-align:center;font-size:12px;color:#5a9a5a;margin-top:4px}
+
+/* ======== Chatly ======== */
+.ch-bar{background:#1E88E5;padding:14px 16px}
+.ch-logo{color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;gap:9px}
+.ch-mark{width:28px;height:28px;border-radius:9px 9px 9px 3px;background:#fff;color:#1E88E5;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ch-shield{font-size:44px;text-align:center;margin:20px 0 6px}
+
+/* ======== Netflix ======== */
+.nfx{background:#000;min-height:100%}
+.nfx-top{padding:14px 20px;border-bottom:1px solid #222}
+.nfx-logo{color:#E50914;font-weight:800;font-size:24px;letter-spacing:1.5px;font-family:Arial,sans-serif}
+.nfx-body{max-width:360px;margin:0 auto;padding:28px 22px}
+.nfx-h{color:#fff;font-size:26px;margin-bottom:16px}
+.nfx .fld{background:#161616;border:1px solid #4d4d4d;color:#fff}
+.nfx .fld .fval.ph{color:#8c8c8c}
+.nfx .lab2{color:#b3b3b3}
+.nfx .forgot{color:#b3b3b3}
+.nfx-fine{color:#8c8c8c;font-size:13px;margin-top:16px;line-height:1.5}
+.nfxsub{color:#d2d2d2;margin-bottom:18px}
+.nfx-hero{height:150px;background:linear-gradient(135deg,#3a0d0d,#111);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#E50914;font-size:44px;margin:14px 0}
+
+/* ======== Instagram ======== */
+.ig-pg{background:#fff}
+.ig-wordmark{text-align:center;font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:46px;font-weight:600;margin-bottom:20px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ig-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:#9a9da3;font-size:12px;font-weight:600}
+.ig-or:before,.ig-or:after{content:"";flex:1;height:1px;background:#e3e3e3}
+.ig-fb{text-align:center;color:#385185;font-weight:600;font-size:14px}
+
+/* ======== Microsoft Forms ======== */
+.ms-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e1dfdd;padding:12px 16px}
+.ms-logo{color:#185ABD;font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.ms-grid{width:16px;height:16px;background:#185ABD;border-radius:3px;display:inline-block}
+.ms-acc{font-size:12px;color:#888;background:#f3f2f1;border-radius:12px;padding:3px 10px}
+.ms-card{background:#fff;margin:16px 14px;border-radius:10px;box-shadow:0 1px 8px rgba(0,0,0,.1);overflow:hidden;border-top:none}
+.ms-accent{height:26px;background:linear-gradient(90deg,#185ABD,#3b82d6)}
+.ms-h{font-size:20px}
+.req{color:#d13438;margin-left:3px}
+.ms-inp{border:0;border-bottom:1px solid #c6c9ce;padding:9px 2px;color:#9a9da3;font-size:15px;margin-bottom:16px}
+.ms-sub{background:#185ABD;color:#fff;max-width:150px}
+
+/* ======== Amazon ======== */
+.az-bar{background:#fff;border-bottom:1px solid #eee;padding:16px;text-align:center}
+.az-logo{font-weight:800;font-size:26px;color:#131A22;position:relative;display:inline-block}
+.az-smile{display:inline-block;width:50px;height:13px;border-bottom:3px solid #FF9900;border-radius:0 0 40px 40px;position:absolute;left:5px;bottom:-1px}
+.az-card{margin:18px 16px 10px;border:1px solid #ddd;border-radius:10px;padding:20px}
+.az-h{font-weight:500;font-size:26px;margin-bottom:12px}
+.az-gift{background:#f0fbf2;border:1px solid #bfe6c6;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#1a6b2c;margin-bottom:16px}
+.az-fine{font-size:12px;color:#555;margin-top:14px;line-height:1.5}
+.az-newbtn{margin:4px 16px;text-align:center;border:1px solid #d5d9d9;border-radius:8px;padding:11px;font-size:14px;color:#111;background:linear-gradient(#f7f8fa,#e7e9ec)}
+
+/* ======== Google ======== */
+.g-card{max-width:400px;margin:22px auto;border:1px solid #dadce0;border-radius:10px;padding:40px 30px 28px}
+.g-logo{text-align:center;font-size:24px;font-weight:600;margin-bottom:16px;font-family:Arial,sans-serif}
+.g-h{text-align:center;font-weight:400;font-size:24px;color:#202124}
+.g-sub{text-align:center;color:#202124;margin-bottom:22px;font-size:15px}
+.g-card .fld{border:1px solid #dadce0;border-radius:6px;min-height:52px}
+.g-card .fld.focus{border-color:#1A73E8;box-shadow:0 0 0 1px #1A73E8}
+.g-guest{font-size:13px;color:#5f6368;margin-top:18px;line-height:1.5}
+.g-foot{display:flex;justify-content:space-between;font-size:12px;color:#5f6368;padding:12px 18px;gap:10px}
+
+/* ======== TicketService ======== */
+.tk-bar{background:#6A1B9A;padding:14px 16px}
+.tk-logo{color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px}
+.tk-mark{font-size:20px}
+.tk-event{display:flex;gap:13px;align-items:center;margin-bottom:16px}
+.tk-cover{width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,#6A1B9A,#AB47BC);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.tk-card{border:1px solid #e3d9ef;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.tk-row{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #f0ecf5;font-size:14.5px}
+.tk-row.tot{font-weight:700;background:#faf6fd}
+.tk-row.warn{background:#fdecea;color:#b3261e;font-weight:600;border-bottom:0}
+.tk-cover{position:relative}
+.tk-cover:after{content:"\266A";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px}
+
+/* ======== Nativer In-App-Browser (iOS / Android), A = schwach, B = Security by Design ======== */
+.iab-top{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:52px}
+.iab-top.ios{background:#f7f7f8;border-bottom:1px solid #e2e2e4}
+.iab-top.and{background:#fff;border-bottom:1px solid #e6e6e6}
+.iab-done{color:#1565C0;font-size:16px;font-weight:600;flex:none}
+.iab-x{font-size:17px;color:#444;width:28px;flex:none;text-align:left}
+.iab-ico{font-size:21px;color:#5a5a5c;flex:none;width:28px;text-align:center}
+.iab-ttl{flex:1;min-width:0;text-align:center}
+.iab-dom{display:flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;min-width:0;white-space:nowrap;overflow:hidden}
+.iab-dom.and{justify-content:flex-start;flex:1}
+.iab-dom .lk-ic{width:13px;height:13px;stroke:#8a8d93;flex:none}
+.iab-full{color:#5a5a5c;overflow:hidden;text-overflow:ellipsis}
+.iab-pre{color:#a2a5ab;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.iab-reg{color:#111;font-weight:700;flex:none}
+.progwrap{height:2.5px}
+.progwrap.ios{background:#e2e2e4}
+.progwrap.and{background:#eceff3}
+.progwrap.ios .progbar,.progwrap.and .progbar{background:#1E88E5}
+.iab-owner{display:flex;align-items:center;gap:6px;background:#eef6ef;border-bottom:1px solid #d6e8d7;color:#2f6b34;font-size:12.5px;padding:7px 14px}
+.iab-owner .lk-ic{width:13px;height:13px;stroke:#2f6b34;flex:none}
+.iab-owner b{font-weight:700}
+
+/* ======== Sparkasse: weißer Kopf, rotes Logo-Quadrat (authentischer) ======== */
+.spk-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #eee;padding:13px 16px}
+.spk-logo{color:#20201e;font-weight:700;font-size:20px;display:flex;align-items:center;gap:9px;letter-spacing:-.3px}
+.spk-s{position:relative;background:#E30613;width:28px;height:28px;border-radius:5px;flex:none}
+.spk-s:after{content:"S";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;font-family:Arial,Helvetica,sans-serif}
+.spk-city,.spk-lock{color:#8a8d93;font-size:13px;opacity:1}
+
+/* ======== DHL: aufrechtes rotes Logo mit Pfeil-Andeutung ======== */
+.dhl-bar{display:flex;align-items:center;gap:10px;background:#FFCC00;padding:12px 16px}
+.dhl-logo{color:#D40511;font-weight:800;font-size:27px;letter-spacing:.5px;font-style:normal;font-family:Arial,Helvetica,sans-serif;position:relative;padding:0 4px 4px 0}
+.dhl-logo:after{content:"";position:absolute;left:0;right:2px;bottom:0;height:3px;background:#D40511;transform:skewX(-22deg);border-radius:1px}
+.dhl-paket{color:#D40511;font-weight:600;font-size:13px;align-self:flex-end;padding-bottom:3px}
+
+/* ======== Chatly-Schild (CSS statt Emoji) ======== */
+.ch-shield{width:52px;height:58px;margin:22px auto 10px;background:#1E88E5;border-radius:12px 12px 48% 48%/12px 12px 44% 44%;position:relative}
+.ch-shield:after{content:"\2713";position:absolute;inset:0;top:-3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700}

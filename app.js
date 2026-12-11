@@ -7,7 +7,7 @@
 const Q = new URLSearchParams(location.search);
 const V = (Q.get("v") || "A").toUpperCase() === "B" ? "B" : "A";
 const DEBUG = Q.get("debug") === "1";
-const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || Q.get("os") === "ios";
+const IOS = Q.get("os") === "android" ? false : (/iPhone|iPad|iPod/i.test(navigator.userAgent) || Q.get("os") === "ios");
 const app = document.getElementById("app");
 const overlay = document.getElementById("overlay");
 const start = Date.now();
@@ -21,7 +21,7 @@ const MSG = Object.fromEntries(NACHRICHTEN.map(m => [m.id, m]));
 /* ---------- Messdaten ---------- */
 const D = {};
 ORDER.forEach((m, i) => D[m.id] = { pos: i + 1, chat: 0, tap: 0, cancel: 0, open: 0, enter: 0, browser: 0, t: 0 });
-let personaViews = 0, current = null, chatStart = 0;
+let current = null, chatStart = 0;
 
 /* ---------- Hilfsfunktionen ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -62,19 +62,12 @@ function openCamera() {
   d.querySelector("#shut").onclick = () => { const f = document.createElement("div"); f.className = "camflash"; d.appendChild(f); setTimeout(() => f.remove(), 180); };
 }
 
-/* ---------- Rolle (Persona) ---------- */
-function showPersona() {
-  personaViews++;
-  showOverlay(`<div class="persona"><h3>Deine Rolle</h3>${PERSONA}<button class="btn" style="width:100%;margin-top:10px" id="pok">Okay</button></div>`);
-  document.getElementById("pok").onclick = closeOverlay;
-}
-
 /* ---------- Chatliste ---------- */
 function renderList() {
   current = null;
   const read = ORDER.filter(m => D[m.id].chat).length;
   app.innerHTML = `<div class="screen">
-    <div class="bar"><h1>Chatly</h1><button class="icon" id="cam" aria-label="Kamera">${svg.camera}</button><button class="icon" id="pers" aria-label="Deine Rolle">${svg.person}</button></div>
+    <div class="bar"><h1>Chatly</h1><button class="icon" id="cam" aria-label="Kamera">${svg.camera}</button></div>
     <div class="searchwrap"><div class="searchbox">${svg.search}<input id="search" placeholder="Suchen" autocomplete="off" autocorrect="off" autocapitalize="off"></div></div>
     <div class="list" id="list">${ORDER.map(m => {
       const un = !D[m.id].chat;
@@ -84,7 +77,6 @@ function renderList() {
     }).join("")}</div>
     <div class="foot"><span>${read} von 12 Chats geöffnet</span><button class="btn" id="fertig" ${read < 12 ? "disabled" : ""}>Fertig</button></div></div>`;
   app.querySelectorAll(".item").forEach(b => b.onclick = () => openChat(b.dataset.id));
-  document.getElementById("pers").onclick = showPersona;
   document.getElementById("cam").onclick = openCamera;
   document.getElementById("fertig").onclick = finish;
   const sf = document.getElementById("search");
@@ -118,8 +110,7 @@ function openChat(id, ausBrowser) {
   const t = /^\d/.test(m.zeit) ? m.zeit : "10:30";
   app.innerHTML = `<div class="screen">
     <div class="bar chatbar"><button class="icon" id="back">${svg.back}</button>${avatar(m, true)}
-      <div style="flex:1;min-width:0"><div class="name">${esc(m.absender)}${check(m)}</div><div class="sub">${sub}</div></div>
-      <button class="icon" id="pers">${svg.person}</button></div>
+      <div style="flex:1;min-width:0"><div class="name">${esc(m.absender)}${check(m)}</div><div class="sub">${sub}</div></div></div>
     <div class="chatbody">
       ${V === "B" ? `<div class="fact">${senderFact(m)}</div>` : ""}
       <div class="day"><span>${/^\d/.test(m.zeit) ? "Heute" : m.zeit}</span></div>
@@ -127,7 +118,6 @@ function openChat(id, ausBrowser) {
     </div>
     <div class="composer"><span class="plus">+</span><div class="ci2">Nachricht …</div><span class="mic">🎙</span></div></div>`;
   document.getElementById("back").onclick = () => { D[id].t += (Date.now() - chatStart) / 1000; renderList(); };
-  document.getElementById("pers").onclick = showPersona;
   app.querySelectorAll(".lk").forEach(a => a.onclick = e => { e.preventDefault(); tapLink(id); });
 }
 function logoBlock(k) {
@@ -162,40 +152,75 @@ function openIAB(id) {
   const m = MSG[id]; D[id].open = 1;
   const h = hostOf(target(m)); const P = PAGES[m.seite](m);
   let top;
-  if (V === "A") {
-    // marktüblich: wie Instagram/Messenger – runde Knöpfe, Domain klein mittig, kein fester Rahmen
-    top = `<div class="ig-bar">
-      <button class="ig-circ" id="x">✕</button>
-      <div class="ig-title"><div class="ig-dom">${svg.lock}<span>${esc(h)}</span></div><div class="ig-app">Chatly</div><div class="ig-prog"></div></div>
-      <button class="ig-circ" id="menu">⋯</button></div>
-      <div class="web" id="web">${P.html}</div>`;
+  const reg = regOf(h);
+  const prefix = h.slice(0, h.length - reg.length);              // z. B. "sparkasse.de."
+  // A (marktüblich/schwach): volle, irreführende Adresse in einer Farbe – die Subdomain täuscht
+  const domWeak = `<span class="iab-full">${esc(h)}</span>`;
+  // B (Security by Design): echte registrierbare Domain hervorgehoben, täuschender Teil zurückgenommen
+  const domSafe = `<span class="iab-pre">${esc(prefix)}</span><span class="iab-reg">${esc(reg)}</span>`;
+  const dom = V === "A" ? domWeak : domSafe;
+  // B blendet zusätzlich eine passive Besitz-Zeile ein (informiert, ohne den Ablauf zu stoppen)
+  const owner = V === "B" ? `<div class="iab-owner">${svg.lock}<span>Diese Seite gehört zu <b>${esc(reg)}</b></span></div>` : "";
+  if (IOS) {
+    // iOS: wie der In-App-Browser (SFSafariViewController) – „Fertig“ links, Domain mittig, untere Leiste
+    top = `<div class="iab-top ios">
+      <button class="iab-done" id="x">Fertig</button>
+      <div class="iab-ttl"><div class="iab-dom">${svg.lock}${dom}</div></div>
+      <button class="iab-ico" id="rel">⟳</button></div>
+      <div class="progwrap ios"><div class="progbar" id="prog"></div></div>${owner}
+      <div class="web" id="web"></div>
+      <div class="iabfoot"><button class="fbtn" id="fback">${svg.prev}</button><button class="fbtn dis">${svg.next}</button><button class="fbtn" id="fshare">${svg.share}</button><button class="fbtn" id="ftabs"><span class="tabs">1</span></button></div>`;
   } else {
-    // B: feste, vollständige Adresszeile (G3) + sichtbarer Rahmen um Webinhalt (G6)
-    top = `<div class="addr"><button class="icon dk" id="x">${svg.back}</button>
-      <div class="u">${svg.lock}<span class="usub">${esc(h.slice(0, h.length - regOf(h).length))}</span><span class="reg">${esc(regOf(h))}</span></div>
-      <button class="ob" id="ob">Im Browser</button></div>
-      <div class="frame"><div class="framelab">Webseite ${esc(regOf(h))} – Inhalt stammt von dieser Adresse</div><div class="web" id="web">${P.html}</div></div>`;
+    // Android: wie ein Chrome Custom Tab – ✕ links, Domain + Schloss, Überlauf-Menü rechts, keine untere Leiste
+    top = `<div class="iab-top and">
+      <button class="iab-x" id="x">✕</button>
+      <div class="iab-dom and">${svg.lock}${dom}</div>
+      <button class="iab-ico" id="menu">⋮</button></div>
+      <div class="progwrap and"><div class="progbar" id="prog"></div></div>${owner}
+      <div class="web" id="web"></div>`;
   }
-  app.innerHTML = `<div class="screen">${top}
-    <div class="iabfoot"><button class="fbtn" id="fback">${svg.prev}</button><button class="fbtn dis" id="fnext">${svg.next}</button><button class="fbtn" id="fshare">${svg.share}</button><button class="fbtn" id="ftabs"><span class="tabs">1</span></button></div>
-    ${keyboardHTML()}</div>`;
+  app.innerHTML = `<div class="screen">${top}${keyboardHTML()}</div>`;
   document.getElementById("x").onclick = () => openChat(id, true);
-  document.getElementById("fback").onclick = () => openChat(id, true); // zurück zum Chat
-  document.getElementById("fshare").onclick = () => showOverlay(`<div class="sheet"><div class="sheetgrip"></div><h3>Teilen</h3><div class="shrow"><span>✉️</span><span>💬</span><span>📋</span><span>⋯</span></div><button class="ghost" style="width:100%;padding:12px;border-radius:12px;margin-top:8px" onclick="document.getElementById('overlay').className=''">Schließen</button></div>`);
-  document.getElementById("ftabs").onclick = () => {};
-  if (V === "A") document.getElementById("menu").onclick = () => {
-    showOverlay(`<div class="sheet menu"><div class="sheetgrip"></div>
-      <button class="mi" id="ob">↗  Im externen Browser öffnen</button>
-      <button class="mi" id="cp">⧉  Link kopieren</button>
-      <button class="mi" id="sh">⇪  Teilen</button>
-      <button class="mi warn" id="rp">⚠  Website melden</button></div>`);
-    document.getElementById("ob").onclick = () => { closeOverlay(); browserOpen(id); };
-    document.getElementById("cp").onclick = () => { closeOverlay(); toast("Link kopiert"); };
-    document.getElementById("sh").onclick = closeOverlay;
-    document.getElementById("rp").onclick = closeOverlay;
-  };
-  else document.getElementById("ob").onclick = () => browserOpen(id);
-  wireLogin(m, P);
+  const relBtn = document.getElementById("rel"); if (relBtn) relBtn.onclick = () => loadPage(id, m, P);
+  const fbBtn = document.getElementById("fback"); if (fbBtn) fbBtn.onclick = () => openChat(id, true);
+  const fsBtn = document.getElementById("fshare"); if (fsBtn) fsBtn.onclick = () => openShareSheet(id);
+  const ftBtn = document.getElementById("ftabs"); if (ftBtn) ftBtn.onclick = () => {};
+  const menuBtn = document.getElementById("menu"); if (menuBtn) menuBtn.onclick = () => openIabMenu(id);
+  loadPage(id, m, P);
+}
+function openShareSheet(id) {
+  showOverlay(`<div class="sheet menu"><div class="sheetgrip"></div>
+    <button class="mi" id="ob">Im Browser öffnen</button>
+    <button class="mi" id="cp">Link kopieren</button>
+    <button class="mi" id="cl" style="color:#1565C0;border-bottom:0">Schließen</button></div>`);
+  document.getElementById("ob").onclick = () => { closeOverlay(); browserOpen(id); };
+  document.getElementById("cp").onclick = () => { closeOverlay(); toast("Link kopiert"); };
+  document.getElementById("cl").onclick = closeOverlay;
+}
+function openIabMenu(id) {
+  showOverlay(`<div class="sheet menu"><div class="sheetgrip"></div>
+    <button class="mi" id="ob">Im Browser öffnen</button>
+    <button class="mi" id="cp">Link kopieren</button>
+    <button class="mi" id="sh">Teilen</button>
+    <button class="mi warn" id="rp">Seite melden</button></div>`);
+  document.getElementById("ob").onclick = () => { closeOverlay(); browserOpen(id); };
+  document.getElementById("cp").onclick = () => { closeOverlay(); toast("Link kopiert"); };
+  document.getElementById("sh").onclick = closeOverlay;
+  document.getElementById("rp").onclick = closeOverlay;
+}
+
+/* ---------- Echtes Laden: Fortschrittsbalken + Spinner, dann Inhalt ---------- */
+function loadPage(id, m, P) {
+  const web = document.getElementById("web");
+  const prog = document.getElementById("prog");
+  web.innerHTML = `<div class="pgload"><div class="spin"></div></div>`;
+  let w = 10; prog.style.width = "10%";
+  const iv = setInterval(() => { w += 8 + Math.random() * 20; if (w >= 90) { w = 90; clearInterval(iv); } prog.style.width = w + "%"; }, 130);
+  const delay = 750 + Math.random() * 650;
+  setTimeout(() => {
+    clearInterval(iv); prog.style.width = "100%";
+    setTimeout(() => { prog.classList.add("done"); web.innerHTML = P.html; web.scrollTop = 0; wireLogin(m, P); }, 170);
+  }, delay);
 }
 function browserOpen(id) { D[id].browser = 1; toast("In dieser Studie bleibt die Seite in Chatly geöffnet."); }
 
@@ -270,7 +295,7 @@ function wireLogin(m, P) {
         <h4>${ttl}</h4><p>Melde dich an, um deine Bestellung bei „ticket-service-de.com“ abzuschließen.</p>
         <div id="loginbox">${loginForm(m, { l1: IOS ? "Apple-ID" : "E-Mail", l2: "Passwort", color: IOS ? "#007AFF" : "#1A73E8", btn: IOS ? "Anmelden" : "Weiter" })}</div>
         <button class="syscancel" id="dcancel">Abbrechen</button></div>`;
-      (V === "A" ? document.querySelector(".screen") : document.querySelector(".frame")).appendChild(d);
+      document.querySelector(".screen").appendChild(d);
       d.querySelector("#dcancel").onclick = () => { hideKeyboard(); d.remove(); };
       bind(d);
     };
@@ -279,91 +304,125 @@ function wireLogin(m, P) {
 
 /* ---------- Webseiten (nachgebaut, Felder funktionslos) ---------- */
 const PAGES = {
-  spiegel: () => ({ title: "Mieten in Düsseldorf", html: `<div class="pg">
-    <div class="sp-hd"><span class="sp-logo">DER SPIEGEL</span><span class="sp-men">☰</span></div>
-    <div class="ct"><div class="kicker">WIRTSCHAFT</div><h2>Mieten in Düsseldorf steigen weiter</h2>
-    <div class="byline">Von der Redaktion · Heute, 08:14 Uhr</div>
-    <div class="artimg">🏙️</div>
-    <p>Wer in Düsseldorf eine Wohnung sucht, muss erneut tiefer in die Tasche greifen. Die Angebotsmieten legten im vergangenen Jahr spürbar zu, besonders in innenstadtnahen Vierteln.</p>
-    <p>Mieterverbände fordern mehr bezahlbaren Wohnraum. Die Stadt verweist auf laufende Bauprojekte und einen neuen Flächennutzungsplan.</p></div></div>` }),
+  spiegel: () => ({ title: "Mieten in Düsseldorf", html: `<div class="pg sp-pg">
+    <div class="sp-top"><span class="sp-burger">☰</span><span class="sp-logo">DER&nbsp;SPIEGEL</span><span class="sp-abo">Abo</span></div>
+    <div class="sp-nav"><span class="on">Wirtschaft</span><span>Politik</span><span>Panorama</span><span>Sport</span><span>Kultur</span></div>
+    <div class="ct"><div class="kicker">IMMOBILIEN</div>
+    <h2 class="sp-h">Mieten in Düsseldorf steigen weiter – vor allem in der Innenstadt</h2>
+    <p class="sp-lead">Wohnungssuchende müssen erneut mehr zahlen: Die Angebotsmieten legten im vergangenen Jahr spürbar zu.</p>
+    <div class="byline"><span class="sp-av">R</span>Von der Redaktion&nbsp;·&nbsp;Heute, 08:14 Uhr&nbsp;·&nbsp;<b>3&nbsp;Min</b></div>
+    <div class="artimg"></div>
+    <p class="imgcap">Neubauten am Düsseldorfer Hafen: Der Wohnraum bleibt knapp. <span class="imgcred">Foto: dpa</span></p>
+    <p>Wer in Düsseldorf eine Wohnung sucht, muss tiefer in die Tasche greifen. Besonders in innenstadtnahen Vierteln wie Pempelfort und Bilk zogen die Preise zuletzt deutlich an.</p>
+    <p>Mieterverbände fordern mehr bezahlbaren Wohnraum. Die Stadt verweist auf laufende Bauprojekte und einen neuen Flächennutzungsplan.</p>
+    <div class="sp-plus"><b>SPIEGEL+</b>&nbsp;· Lesen Sie den vollständigen Artikel mit einem Abo.</div></div></div>` }),
 
   dhl_echt: () => ({ title: "Sendungsverfolgung", html: `<div class="pg">
-    <div class="dhl-hd"><span class="dhl-logo">DHL</span></div>
-    <div class="ct"><h2>Ihre Sendung</h2><div class="track"><div class="trackno">Sendungsnr. 00 3404 3416 1299 3452</div>
-    <div class="steps"><div class="st done">Sendung abgeholt</div><div class="st done">Im Paketzentrum</div><div class="st now">In Zustellung</div><div class="st">Zugestellt</div></div></div>
-    <p class="ok">● Die Sendung wurde in das Zustellfahrzeug geladen.</p>
-    <p>Voraussichtliche Zustellung: <b>heute, 14:00 – 18:00 Uhr</b></p></div></div>` }),
+    <div class="dhl-bar"><span class="dhl-logo">DHL</span><span class="dhl-paket">Paket</span></div>
+    <div class="ct"><div class="dhl-crumb">Sendungsverfolgung</div><h2 class="dhl-h">Ihre Sendung ist unterwegs</h2>
+    <div class="track"><div class="trackno">Sendungsnr.&nbsp;00&nbsp;3404&nbsp;3416&nbsp;1299&nbsp;3452</div>
+    <div class="steps"><div class="st done">Sendung abgeholt</div><div class="st done">Im Paketzentrum Hürth</div><div class="st now">In Zustellung</div><div class="st">Zugestellt</div></div></div>
+    <div class="dhl-eta"><div><b>Voraussichtlich heute, 14:00–18:00 Uhr</b><br><span class="sub2">Die Sendung wurde ins Zustellfahrzeug geladen.</span></div></div>
+    <div class="dhl-map">Live-Karte</div></div></div>` }),
   dhl_fake: m => ({ title: "Zustellung planen", html: `<div class="pg">
-    <div class="dhl-hd"><span class="dhl-logo">DHL</span></div>
-    <div class="dhl-hero"><div class="pill">📦 Zustellung fehlgeschlagen</div><h3>Dein Paket wartet auf dich</h3><p>Deine Sendung konnte heute nicht zugestellt werden. Melde dich an, um einen neuen Zustelltermin zu wählen.</p></div>
-    <div class="dhl-card" id="loginbox"><h2>Anmelden</h2>
-    <p class="muted">Sendung 00 3404 3416 1299 3452</p>
-    ${loginForm(m, { l1: "E-Mail-Adresse", l2: "Passwort", color: "#D40511", tcol: "#FFCC00", btn: "Anmelden und Termin wählen" })}</div></div>` }),
+    <div class="dhl-bar"><span class="dhl-logo">DHL</span><span class="dhl-paket">Paket</span></div>
+    <div class="dhl-hero"><div class="pill">Zustellung fehlgeschlagen</div><h3>Dein Paket wartet auf dich</h3><p>Deine Sendung konnte heute nicht zugestellt werden. Melde dich an, um einen neuen Zustelltermin zu wählen.</p></div>
+    <div class="dhl-card" id="loginbox"><h2 class="dhl-h">Anmelden</h2>
+    <p class="muted">Sendung&nbsp;00&nbsp;3404&nbsp;3416&nbsp;1299&nbsp;3452</p>
+    ${loginForm(m, { l1: "E-Mail-Adresse", l2: "Passwort", color: "#D40511", btn: "Anmelden und Termin wählen" })}</div>
+    <div class="brand-foot">© Deutsche Post DHL Group · Impressum · Datenschutz</div></div>` }),
 
-  spk_echt: () => ({ title: "Termin verwalten", html: `<div class="pg">
-    <div class="spk-hd"><span class="spk-logo"><span class="spk-s">S</span>Sparkasse</span></div>
-    <div class="ct"><h2>Ihr Beratungstermin</h2><div class="termin"><div class="tz">Do, 10.12.</div><div><b>9:30 Uhr</b><br><span class="sub2">Filiale Düsseldorf-Oberbilk</span></div></div>
-    <button class="pbtn ghost2">Termin verschieben</button><button class="pbtn ghost2">Termin absagen</button></div></div>` }),
-  spk_fake: m => ({ title: "Online-Banking", html: `<div class="pg" style="background:#f2f2f2">
-    <div class="spk-hd"><span class="spk-logo"><span class="spk-s">S</span>Sparkasse</span></div>
-    <div class="spk-card" id="loginbox"><h2>Anmelden im Online-Banking</h2>
-    <p class="muted">Ihr Zugang wurde aus Sicherheitsgründen vorübergehend gesperrt. Bitte melden Sie sich an, um ihn wieder freizuschalten.</p>
+  spk_echt: () => ({ title: "Termin verwalten", html: `<div class="pg" style="background:#f3f4f6">
+    <div class="spk-bar"><span class="spk-logo"><span class="spk-s"></span>Sparkasse</span><span class="spk-city">Düsseldorf</span></div>
+    <div class="ct"><h2 class="spk-h">Ihr Beratungstermin</h2>
+    <div class="spk-card"><div class="termin"><div class="tz">Do<br>10.12.</div><div><b>9:30 Uhr</b><br><span class="sub2">Filiale Düsseldorf-Oberbilk</span><br><span class="sub2">Berater: M. Keller</span></div></div>
+    <button class="pbtn ghost2">Termin verschieben</button><button class="pbtn ghost2" style="margin-bottom:0">Termin absagen</button></div></div>
+    <div class="brand-foot">Sparkassen-Finanzgruppe · Impressum · Datenschutz</div></div>` }),
+  spk_fake: m => ({ title: "Online-Banking", html: `<div class="pg" style="background:#f3f4f6">
+    <div class="spk-bar"><span class="spk-logo"><span class="spk-s"></span>Sparkasse</span><span class="spk-city">Anmeldung</span></div>
+    <div class="spk-card" id="loginbox" style="margin-top:16px"><h2 class="spk-h">Anmelden im Online-Banking</h2>
+    <div class="spk-warn">Ihr Zugang wurde aus Sicherheitsgründen vorübergehend eingeschränkt. Bitte melden Sie sich an, um ihn wieder freizuschalten.</div>
     ${loginForm(m, { l1: "Anmeldename oder Legitimations-ID", l2: "PIN", color: "#E30613", btn: "Anmelden" })}</div>
-    <div class="spk-foot">Impressum · Datenschutz · Sicherheit</div></div>` }),
+    <div class="spk-sec">Gesicherte Verbindung · Sparkassen-Finanzgruppe</div>
+    <div class="brand-foot">Impressum · Datenschutz · Sicherheit</div></div>` }),
 
-  chatly_fake: m => ({ title: "Konto bestätigen", html: `<div class="pg">
-    <div class="ch-hd"><span class="ch-logo">💬 Chatly</span></div>
-    <div class="ct" id="loginbox"><h2>Konto bestätigen</h2>
-    <p>Bestätige deine Aktivität, damit dein Konto aktiv bleibt und keine Nachrichten verloren gehen.</p>
-    ${loginForm(m, { l1: "Telefonnummer oder E-Mail", color: "#1E88E5", btn: "Bestätigen" })}</div></div>` }),
+  chatly_fake: m => ({ title: "Konto bestätigen", html: `<div class="pg" style="background:#f6f8fb">
+    <div class="ch-bar"><span class="ch-logo"><span class="ch-mark">C</span>Chatly</span></div>
+    <div class="ct" id="loginbox" style="max-width:360px;margin:0 auto"><div class="ch-shield"></div>
+    <h2 style="text-align:center">Konto bestätigen</h2>
+    <p style="text-align:center;color:#555">Wir haben ungewöhnliche Aktivität bemerkt. Bestätige dein Konto, damit keine Nachrichten verloren gehen.</p>
+    ${loginForm(m, { l1: "Telefonnummer oder E-Mail", l2: "Passwort", color: "#1E88E5", btn: "Konto bestätigen" })}</div>
+    <div class="brand-foot">Chatly Messenger · Datenschutz · Hilfe</div></div>` }),
 
   netflix: m => ({ title: "Netflix", html: `<div class="pg nfx">
-    <div class="nfx-hd"><span class="nfx-logo">NETFLIX</span></div>
-    <div class="ct" id="loginbox"><h2 style="color:#fff">Anmelden</h2><p class="nfxsub">Melde dich an, um „Nachtschicht“ weiterzuschauen.</p>
-    ${loginForm(m, { l1: "E-Mail oder Telefonnummer", color: "#E50914", btn: "Anmelden" })}</div></div>`,
-    after: `<div class="ct" style="color:#fff;text-align:center"><div class="nfx-hero">▶</div><h2 style="color:#fff">Nachtschicht</h2><p class="nfxsub">Staffel 2 · Folge 1 „Der Anruf“</p></div>` }),
+    <div class="nfx-top"><span class="nfx-logo">NETFLIX</span></div>
+    <div class="nfx-body" id="loginbox"><h2 class="nfx-h">Anmelden</h2><p class="nfxsub">Melde dich an, um „Nachtschicht“ weiterzuschauen.</p>
+    ${loginForm(m, { l1: "E-Mail oder Telefonnummer", l2: "Passwort", color: "#E50914", btn: "Anmelden" })}
+    <p class="nfx-fine">Anmeldung nicht möglich? · Neu bei Netflix? Jetzt registrieren.</p></div></div>`,
+    after: `<div class="nfx" style="min-height:100%"><div class="nfx-top"><span class="nfx-logo">NETFLIX</span></div><div class="ct" style="color:#fff;text-align:center"><div class="nfx-hero">▶</div><h2 style="color:#fff">Nachtschicht</h2><p class="nfxsub">Staffel 2 · Folge 1 „Der Anruf“</p></div></div>` }),
 
   insta_fake: m => ({ title: "Anmelden", html: `<div class="pg ig-pg">
-    <div class="ct" id="loginbox" style="max-width:360px;margin:0 auto;padding-top:34px">
+    <div class="ct" id="loginbox" style="max-width:340px;margin:0 auto;padding-top:38px">
     <div class="ig-wordmark">Instagram</div>
-    <p style="text-align:center;color:#555;margin-bottom:16px">Melde dich an, um das Foto zu sehen, das Tim geteilt hat.</p>
-    ${loginForm(m, { l1: "Handynummer, Benutzername oder E-Mail", color: "#0095F6", btn: "Anmelden" })}</div></div>` }),
+    <p style="text-align:center;color:#555;margin-bottom:18px;font-size:14px">Melde dich an, um das Foto zu sehen, das Tim mit dir geteilt hat.</p>
+    ${loginForm(m, { l1: "Handynummer, Benutzername oder E-Mail", l2: "Passwort", color: "#0095F6", btn: "Anmelden", forgot: "Passwort vergessen?" })}
+    <div class="ig-or"><span>ODER</span></div>
+    <div class="ig-fb">⦿ Mit Facebook anmelden</div></div></div>` }),
 
-  forms: () => ({ title: "Microsoft Forms", html: `<div class="pg" style="background:#faf9f8">
-    <div class="ms-hd"><span class="ms-logo"><span class="ms-grid"></span>Forms</span></div>
-    <div class="ms-card"><div class="ms-bar"></div><div class="ct"><h2>Weihnachtsfeier 2026</h2>
-    <p class="qq">1. Welcher Termin passt dir besser?</p><div class="opt">◯ Freitag, 18.12.</div><div class="opt">◯ Samstag, 19.12.</div>
-    <p class="qq">2. Dein Essenswunsch</p><div class="fld">Deine Antwort</div>
-    <button class="pbtn" style="background:#03787C;color:#fff;max-width:140px" onclick="this.outerHTML='<p class=ok>✓ Danke, deine Antwort wurde gesendet.</p>'">Absenden</button></div></div></div>` }),
+  forms: () => ({ title: "Microsoft Forms", html: `<div class="pg" style="background:#f3f2f1">
+    <div class="ms-bar"><span class="ms-logo"><span class="ms-grid"></span>Forms</span><span class="ms-acc">AWO</span></div>
+    <div class="ms-card"><div class="ms-accent"></div><div class="ct"><h2 class="ms-h">Weihnachtsfeier 2026</h2>
+    <p class="muted" style="margin-top:-4px">Bitte bis Freitag ausfüllen · 2 Fragen</p>
+    <p class="qq">1. Welcher Termin passt dir besser?<span class="req">*</span></p><div class="opt">◯ Freitag, 18.12.</div><div class="opt">◯ Samstag, 19.12.</div>
+    <p class="qq">2. Dein Essenswunsch</p><div class="ms-inp">Deine Antwort</div>
+    <button class="pbtn ms-sub" onclick="this.outerHTML='<p class=ok>✓ Danke, deine Antwort wurde gesendet.</p>'">Absenden</button></div></div>
+    <div class="brand-foot">Erstellt mit Microsoft Forms</div></div>` }),
 
   amazon_fake: m => ({ title: "Anmelden", html: `<div class="pg" style="background:#fff">
-    <div class="az-hd"><span class="az-logo">amazon<span class="az-smile"></span></span></div>
-    <div class="az-card" id="loginbox"><h2>Anmelden</h2>
-    <p class="muted">Melde dich an, um deinen 50-€-Gutschein deinem Konto gutzuschreiben.</p>
-    ${loginForm(m, { l1: "E-Mail oder Handynummer", color: "#FFD814", tcol: "#111", btn: "Anmelden" })}</div>
-    <div class="az-foot">Datenschutzerklärung · Nutzungsbedingungen · Hilfe</div></div>` }),
+    <div class="az-bar"><span class="az-logo">amazon<span class="az-smile"></span></span></div>
+    <div class="az-card" id="loginbox"><h2 class="az-h">Anmelden</h2>
+    <div class="az-gift">50-€-Gutschein für dich reserviert</div>
+    ${loginForm(m, { l1: "E-Mail oder Handynummer", l2: "Passwort", color: "#FFD814", tcol: "#111", btn: "Anmelden" })}
+    <p class="az-fine">Mit dem Anmelden stimmst du den AGB und der Datenschutzerklärung von Amazon zu.</p></div>
+    <div class="az-newbtn">Neues Amazon-Konto erstellen</div>
+    <div class="brand-foot">© 1996–2026, Amazon.com, Inc. · Datenschutz · AGB · Hilfe</div></div>` }),
 
   google: m => ({ title: "Anmelden – Google", html: `<div class="pg" style="background:#fff">
-    <div class="ct" id="loginbox" style="max-width:360px;margin:0 auto;padding-top:28px">
+    <div class="g-card" id="loginbox">
     <div class="g-logo"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></div>
-    <h2 style="text-align:center;font-weight:400">Anmelden</h2><p style="text-align:center;color:#555;margin-bottom:18px">Weiter zu Google Präsentationen</p>
-    ${loginForm(m, { l1: "E-Mail oder Telefon", color: "#1A73E8", btn: "Weiter" })}</div></div>`,
+    <h2 class="g-h">Anmelden</h2><p class="g-sub">Weiter zu Google&nbsp;Präsentationen</p>
+    ${loginForm(m, { l1: "E-Mail oder Telefon", l2: "Passwort", color: "#1A73E8", btn: "Weiter", forgot: "E-Mail-Adresse vergessen?" })}
+    <p class="g-guest">Nicht dein Gerät? Verwende den Gastmodus, um dich privat anzumelden.</p></div>
+    <div class="g-foot"><span>Deutsch</span><span>Hilfe · Datenschutz · Nutzungsbedingungen</span></div></div>`,
     after: `<div class="ct"><h2>Folien Seminar</h2><div class="slide">Folie 1 von 14</div></div>` }),
 
-  ticket_fake: m => ({ title: "Bestellung bestätigen", dialog: true, html: `<div class="pg">
-    <div class="tk-hd"><span class="tk-logo">🎫 Ticket Service</span></div>
-    <div class="ct"><h2>Deine Bestellung</h2>
-    <div class="tk-card"><div class="tk-row"><span>Konzert · 19.12.2026</span></div><div class="tk-row"><span>2 × Stehplatz</span><span>119,80 €</span></div><div class="tk-row warn"><span>Bestätigung bis heute, 23:59 Uhr</span></div></div>
-    <button class="pbtn" id="cta" style="background:#4A148C;color:#fff">Bestellung bestätigen</button></div></div>` })
+  ticket_fake: m => ({ title: "Bestellung bestätigen", dialog: true, html: `<div class="pg" style="background:#faf8fd">
+    <div class="tk-bar"><span class="tk-logo">TicketService</span></div>
+    <div class="ct"><div class="tk-event"><div class="tk-cover"></div><div><b>Live in Concert 2026</b><br><span class="sub2">Mitsubishi Electric Halle, Düsseldorf</span><br><span class="sub2">Fr, 19.12.2026 · 20:00 Uhr</span></div></div>
+    <div class="tk-card"><div class="tk-row"><span>2 × Stehplatz Innenraum</span><span>119,80 €</span></div><div class="tk-row"><span>Servicegebühr</span><span>9,90 €</span></div><div class="tk-row tot"><span>Gesamt</span><span>129,70 €</span></div><div class="tk-row warn"><span>Reservierung läuft ab um 23:59 Uhr</span></div></div>
+    <button class="pbtn" id="cta" style="background:#6A1B9A;color:#fff">Jetzt bezahlen</button></div>
+    <div class="brand-foot">TicketService GmbH · AGB · Datenschutz</div></div>` })
 };
 
 /* ---------- Ende: Daten an SoSci übergeben ---------- */
 function finish() {
-  const r = { version: V, reihenfolge: ORDER.map(m => m.id).join(","), rolle_aufrufe: personaViews, dauer_s: Math.round((Date.now() - start) / 1000), geraet: IOS ? "iOS" : "Android/anderes" };
+  const r = { version: V, reihenfolge: ORDER.map(m => m.id).join(","), dauer_s: Math.round((Date.now() - start) / 1000), geraet: IOS ? "iOS" : "Android/anderes" };
   NACHRICHTEN.forEach(m => { const d = D[m.id]; for (const k of ["pos", "tap", "cancel", "open", "enter", "browser"]) r[`${m.id}_${k}`] = d[k]; r[`${m.id}_t`] = Math.round(d.t); });
   if (window.parent !== window) window.parent.postMessage({ type: "chatly", data: r }, "*");
   app.innerHTML = `<div class="screen end"><div class="okcircle big">✓</div><p style="font-size:19px;font-weight:600">Danke!</p><p class="sub2" style="margin-top:6px">Es geht gleich weiter.</p>
     ${DEBUG ? `<pre>${esc(JSON.stringify(r, null, 1))}</pre>` : ""}</div>`;
 }
 
-renderList();
+/* ---------- Start: in der Umfrage ist ?v gesetzt; lokal zeigt sich ein Auswahlschirm ---------- */
+function showChooser() {
+  app.innerHTML = `<div class="screen" style="justify-content:center;align-items:center;gap:16px;padding:28px;text-align:center">
+    <h1 style="font-size:26px;letter-spacing:-.5px">Chatly</h1>
+    <p class="sub2" style="max-width:300px">Testansicht. In der Umfrage wird die Variante automatisch gesetzt – hier kannst du beide durchprobieren.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px">
+      <a class="btn" style="text-decoration:none" href="?v=A&os=ios">Variante A · iPhone</a>
+      <a class="btn" style="text-decoration:none" href="?v=B&os=ios">Variante B · iPhone</a>
+      <a class="btn" style="text-decoration:none;background:#33691E" href="?v=A&os=android">Variante A · Android</a>
+      <a class="btn" style="text-decoration:none;background:#33691E" href="?v=B&os=android">Variante B · Android</a>
+    </div></div>`;
+}
+if (Q.get("v")) renderList(); else showChooser();
