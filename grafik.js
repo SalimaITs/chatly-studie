@@ -22,14 +22,14 @@ function _portrait(o) {
 }
 
 const PROFIL = {
-  L1: _portrait({ bg: "#f3d9c9", skin: "#f1c7a5", hair: "#5a3a22", style: "long", shirt: "#2f6f8f" }),            // Lena
-  L4: _portrait({ bg: "#cfe3d6", skin: "#d9a77e", hair: "#2b2018", style: "short", shirt: "#33383f", beard: true }), // Jonas
-  P4: _portrait({ bg: "#d6dcef", skin: "#f0c8a8", hair: "#c48a3f", style: "short", shirt: "#b0473a", glasses: true }), // Tim
-  L5: _portrait({ bg: "#efd6e6", skin: "#8d5a3b", hair: "#1d1410", style: "curly", shirt: "#e0a43a" }),            // Mara
+  L1: `<img src="bilder/profil_lena.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,   // Lena
+  L4: `<img src="bilder/profil_jonas.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,  // Jonas
+  P4: `<img src="bilder/profil_tim.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,    // Tim
+  L5: `<img src="bilder/profil_mara.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,   // Mara
   // Firmen: Logos (vereinfachte, eigene Zeichnungen)
   L2: _svg(100, 100, `<rect width="100" height="100" fill="#FFCC00"/><text x="50" y="60" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#D40511">DHL</text>`),
-  L3: _svg(100, 100, `<rect width="100" height="100" fill="#E30613"/><circle cx="50" cy="31" r="8" fill="#fff"/><rect x="34" y="44" width="32" height="7" rx="2" fill="#fff"/><path d="M38 55h24l-3 22H41z" fill="#fff"/>`),
-  P2: _svg(100, 100, `<rect width="100" height="100" fill="#E30613"/><circle cx="50" cy="31" r="8" fill="#fff"/><rect x="34" y="44" width="32" height="7" rx="2" fill="#fff"/><path d="M38 55h24l-3 22H41z" fill="#fff"/>`),
+  L3: _svg(100, 100, `<rect width="100" height="100" fill="#E30613"/><text x="50" y="73" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="66" fill="#fff">S</text>`),
+  P2: _svg(100, 100, `<rect width="100" height="100" fill="#E30613"/><text x="50" y="73" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="66" fill="#fff">S</text>`),
   P3: _svg(100, 100, `<rect width="100" height="100" fill="#1E88E5"/><path d="M50 24c-16 0-28 10-28 24 0 8 4 14 10 18l-3 11 12-7c3 1 6 1 9 1 16 0 28-10 28-23S66 24 50 24z" fill="#fff"/>`),
   P5: _svg(100, 100, `<rect width="100" height="100" fill="#232F3E"/><text x="50" y="56" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="40" fill="#fff">a</text><path d="M30 66c12 8 28 8 40 0" fill="none" stroke="#FF9900" stroke-width="4" stroke-linecap="round"/><path d="M66 62l5 4-6 2" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/>`)
 };
