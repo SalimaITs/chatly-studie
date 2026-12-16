@@ -35,39 +35,11 @@ const PROFIL = {
 };
 
 const VORSCHAU = {
-  spiegel: _svg(600, 315, `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3e6"/><stop offset="1" stop-color="#e8f0f7"/></linearGradient></defs>
-    <rect width="600" height="315" fill="url(#sk)"/>
-    <g fill="#c9b8a6"><rect x="20" y="120" width="90" height="195"/><rect x="230" y="150" width="70" height="165"/><rect x="470" y="130" width="110" height="185"/></g>
-    <g fill="#e7ddd1"><rect x="105" y="90" width="120" height="225"/><rect x="300" y="70" width="170" height="245"/></g>
-    <g fill="#8fa9bf" opacity=".9">${Array.from({ length: 6 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${318 + c * 30}" y="${88 + r * 36}" width="16" height="22"/>`).join("")).join("")}
-    ${Array.from({ length: 6 }, (_, r) => Array.from({ length: 3 }, (_, c) => `<rect x="${120 + c * 34}" y="${108 + r * 34}" width="18" height="20"/>`).join("")).join("")}</g>
-    <rect y="290" width="600" height="25" fill="#7d8a73"/>`),
-  dhl: _svg(600, 315, `<rect width="600" height="315" fill="#FFCC00"/>
-    <g transform="translate(300 175)"><path d="M-110-40 0-85 110-40 0 5z" fill="#d9a35c"/><path d="M-110-40 0 5v100l-110-45z" fill="#c48b44"/><path d="M110-40 0 5v100l110-45z" fill="#b07a37"/><path d="M-55-62 55-17v28l-18 8v-28l-110-45z" fill="#e9c58c"/></g>
-    <text x="40" y="70" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="44" fill="#D40511">DHL</text>`),
-  sparkasse: _svg(600, 315, `<rect width="600" height="315" fill="#E30613"/>
-    <rect x="170" y="85" width="260" height="160" rx="16" fill="#fff" opacity=".96"/><rect x="170" y="120" width="260" height="30" fill="#ffd3d5"/>
-    <rect x="195" y="175" width="110" height="14" rx="4" fill="#e9e9ec"/><rect x="195" y="200" width="70" height="14" rx="4" fill="#e9e9ec"/>
-    <g transform="translate(370 200)"><rect x="-26" y="-6" width="52" height="40" rx="7" fill="#E30613"/><path d="M-15-6v-12a15 15 0 0 1 30 0v12" fill="none" stroke="#E30613" stroke-width="7"/></g>`),
-  netflix: _svg(600, 315, `<defs><radialGradient id="nf" cx=".7" cy=".4" r=".8"><stop offset="0" stop-color="#3a1b4d"/><stop offset=".6" stop-color="#160c1f"/><stop offset="1" stop-color="#050307"/></radialGradient></defs>
-    <rect width="600" height="315" fill="url(#nf)"/><circle cx="430" cy="110" r="46" fill="#f3e6c4" opacity=".85"/>
-    <g fill="#0b0710"><rect x="0" y="210" width="600" height="105"/><rect x="40" y="160" width="60" height="60"/><rect x="120" y="140" width="40" height="80"/><rect x="470" y="150" width="70" height="70"/></g>
-    <g fill="#e6c36a" opacity=".8"><rect x="55" y="175" width="8" height="10"/><rect x="132" y="160" width="8" height="10"/><rect x="490" y="170" width="8" height="10"/></g>
-    <text x="40" y="270" font-family="Georgia,serif" font-weight="700" font-size="44" fill="#fff" letter-spacing="4">NACHTSCHICHT</text>
-    <text x="42" y="298" font-family="Arial,sans-serif" font-size="18" fill="#E50914" font-weight="700">STAFFEL 2</text>`),
-  amazon: _svg(600, 315, `<rect width="600" height="315" fill="#f3f3f3"/>
-    <g transform="rotate(-6 300 160)"><rect x="140" y="70" width="320" height="190" rx="16" fill="#232F3E"/>
-    <text x="170" y="125" font-family="Arial,sans-serif" font-size="22" fill="#fff" font-weight="700">Geschenkgutschein</text>
-    <text x="170" y="215" font-family="Arial,sans-serif" font-size="56" fill="#FF9900" font-weight="800">50 €</text>
-    <rect x="370" y="70" width="26" height="190" fill="#FF9900"/><rect x="140" y="150" width="320" height="14" fill="#FF9900" opacity=".0"/></g>`),
-  google: _svg(600, 315, `<rect width="600" height="315" fill="#f8f9fa"/>
-    <rect x="140" y="40" width="320" height="235" rx="6" fill="#fff" stroke="#dadce0"/><rect x="140" y="40" width="320" height="10" fill="#F4B400"/>
-    <rect x="175" y="85" width="200" height="18" rx="3" fill="#3c4043"/><rect x="175" y="120" width="250" height="10" rx="3" fill="#bdc1c6"/>
-    <rect x="175" y="140" width="230" height="10" rx="3" fill="#bdc1c6"/><rect x="175" y="175" width="110" height="70" rx="4" fill="#d2e3fc"/><rect x="300" y="175" width="125" height="70" rx="4" fill="#fce8b2"/>`),
-  ticket: _svg(600, 315, `<defs><linearGradient id="tk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b0f45"/><stop offset="1" stop-color="#7b1fa2"/></linearGradient></defs>
-    <rect width="600" height="315" fill="url(#tk)"/>
-    <g opacity=".45" fill="#fff"><path d="M120 0l40 230h-30z"/><path d="M300 0l22 230h-44z"/><path d="M480 0l-40 230h30z"/></g>
-    <rect x="0" y="230" width="600" height="85" fill="#12061f"/>
-    <g fill="#12061f">${Array.from({ length: 14 }, (_, i) => `<circle cx="${25 + i * 43}" cy="${232 + (i % 3) * 6}" r="16"/>`).join("")}</g>
-    <g fill="#12061f">${Array.from({ length: 5 }, (_, i) => `<rect x="${60 + i * 110}" y="${190 - (i % 2) * 14}" width="7" height="45" rx="3"/>`).join("")}</g>`)
+  spiegel: `<img src="bilder/vorschau_spiegel.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  dhl: `<img src="bilder/vorschau_dhl.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  sparkasse: `<img src="bilder/vorschau_sparkasse.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  netflix: `<img src="bilder/vorschau_netflix.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  amazon: `<img src="bilder/vorschau_amazon.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  google: `<img src="bilder/vorschau_google.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
+  ticket: `<img src="bilder/vorschau_ticket.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
 };
