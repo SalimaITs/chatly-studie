@@ -53,7 +53,7 @@ const NACHRICHTEN = [
   karte:{site:"Sparkasse", titel:"🔒 Online-Banking entsperren", beschr:"Bestätigen Sie Ihre Identität, um den Zugang wiederherzustellen.", logo:"sparkasse"}, seite:"spk_fake", login:true, pwFuer:"sparkasse.de"},
 
  {id:"L3", typ:"L", gruppe:"-", absender:"Sparkasse Düsseldorf", art:"firma", verifiziert:true, farbe:"#E30613", zeit:"Gestern",
-  text:"Erinnerung: Ihr Beratungstermin am Do, 17.12., 9:30 Uhr. Termin verwalten:", url:"https://www.sparkasse.de/termin",
+  text:"Erinnerung: Ihr Beratungstermin am Do, 07.01., 9:30 Uhr. Termin verwalten:", url:"https://www.sparkasse.de/termin",
   karte:{site:"Sparkasse", titel:"Termin verwalten", beschr:"Ihre Beratungstermine ansehen, verschieben oder absagen.", logo:"sparkasse"}, seite:"spk_echt"},
 
  {id:"P3", typ:"P", gruppe:"Interaktion", absender:"Chatly Support", art:"firma", nummer:"+44 7451 280913", farbe:"#1E88E5", zeit:"10:02",
